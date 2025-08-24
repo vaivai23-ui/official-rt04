@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Website RT Interaktif</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: #f5f5f5;
+      font-family: Arial, sans-serif;
+      min-height: 100vh;
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+    header {
+      text-align: center;
+      padding: 30px;
+      color: white;
+      background: #333;
+      background-size: cover;
+      background-position: center;
+    }
+    nav {
+      background: #444;
+      padding: 10px;
+      text-align: center;
+    }
+    nav a {
+      color: white;
+      margin: 0 15px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    nav a:hover { text-decoration: underline; }
+    .toolbar {
+      padding: 15px;
+      text-align: center;
+      background: #eee;
+    }
+    .toolbar input { margin: 5px; }
+    .reset-btn {
+      background: red;
+      color: white;
+      border: none;
+      padding: 6px 12px;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+    main { padding: 20px; }
+    section { margin-bottom: 30px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    table, th, td { border: 1px solid #ccc; }
+    th, td {
+      padding: 8px;
+      text-align: left;
+    }
+    form {
+      margin-top: 10px;
+      background: #f9f9f9;
+      padding: 10px;
+      border-radius: 8px;
+    }
+    form input, form select {
+      margin: 5px;
+      padding: 6px;
+    }
+    canvas {
+      margin: 20px auto;
+      display: block;
+      max-width: 600px;
+      background: white;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header id="header">
+    <h1>Website Resmi RT</h1>
+    <p>Laporan Keuangan | Daftar Warga | Kegiatan</p>
+  </header>
+
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#warga">Daftar Warga</a>
+    <a href="#keuangan">Laporan Keuangan</a>
+    <a href="#kegiatan">Kegiatan</a>
+    <a href="#dokumentasi">Dokumentasi</a>
+    <a href="#dashboard">Dashboard</a>
+  </nav>
+
+  <div class="toolbar">
+    <label>Upload Background Header:
+      <input type="file" id="headerUpload" accept="image/*">
+    </label>
+    <label>Upload Background Full Page:
+      <input type="file" id="bgUpload" accept="image/*">
+    </label>
+    <button class="reset-btn" onclick="resetBackgrounds()">Reset Background</button>
+    <button class="reset-btn" onclick="resetData()">Reset Data</button>
+  </div>
+
+  <main>
+    <section id="home">
+      <h2>Selamat Datang</h2>
+      <p>Website resmi RT ini berisi informasi warga, laporan keuangan, kegiatan, dokumentasi, dan dashboard data interaktif.</p>
+    </section>
+
+    <section id="warga">
+      <h2>Daftar Warga</h2>
+      <form id="formWarga">
+        <input type="text" id="nama" placeholder="Nama" required>
+        <input type="text" id="alamat" placeholder="Alamat" required>
+        <select id="gender" required>
+          <option value="">Pilih Gender</option>
+          <option value="L">Laki-laki</option>
+          <option value="P">Perempuan</option>
+        </select>
+        <input type="text" id="pekerjaan" placeholder="Pekerjaan" required>
+        <button type="submit">Tambah Warga</button>
+      </form>
+      <table id="tabelWarga">
+        <tr><th>No</th><th>Nama</th><th>Alamat</th><th>Gender</th><th>Pekerjaan</th></tr>
+      </table>
+    </section>
+
+    <section id="keuangan">
+      <h2>Laporan Keuangan</h2>
+      <form id="formKeuangan">
+        <input type="date" id="tanggal" required>
+        <input type="text" id="keterangan" placeholder="Keterangan" required>
+        <input type="number" id="pemasukan" placeholder="Pemasukan" min="0">
+        <input type="number" id="pengeluaran" placeholder="Pengeluaran" min="0">
+        <button type="submit">Tambah Laporan</button>
+      </form>
+      <table id="tabelKeuangan">
+        <tr><th>Tanggal</th><th>Keterangan</th><th>Pemasukan</th><th>Pengeluaran</th></tr>
+      </table>
+    </section>
+
+    <section id="kegiatan">
+      <h2>Kegiatan RT</h2>
+      <ul>
+        <li>Kerja Bakti Mingguan</li>
+        <li>Arisan Bulanan</li>
+        <li>Posyandu Anak</li>
+      </ul>
+    </section>
+
+    <section id="dokumentasi">
+      <h2>Dokumentasi</h2>
+      <p>Foto-foto kegiatan akan ditampilkan di sini.</p>
+    </section>
+
+    <section id="dashboard">
+      <h2>Dashboard Data RT</h2>
+      <canvas id="chartGender"></canvas>
+      <canvas id="chartPekerjaan"></canvas>
+      <canvas id="chartKeuangan"></canvas>
+    </section>
+  </main>
+
+  <script>
+    // ======= DATA STORAGE =======
+    let warga = JSON.parse(localStorage.getItem("warga")) || [];
+    let keuangan = JSON.parse(localStorage.getItem("keuangan")) || [];
+
+    // ======= TAMBAH WARGA =======
+    document.getElementById("formWarga").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const nama = document.getElementById("nama").value;
+      const alamat = document.getElementById("alamat").value;
+      const gender = document.getElementById("gender").value;
+      const pekerjaan = document.getElementById("pekerjaan").value;
+      warga.push({ nama, alamat, gender, pekerjaan });
+      localStorage.setItem("warga", JSON.stringify(warga));
+      tampilkanWarga();
+      updateCharts();
+      e.target.reset();
+    });
+
+    function tampilkanWarga() {
+      const tabel = document.getElementById("tabelWarga");
+      tabel.innerHTML = "<tr><th>No</th><th>Nama</th><th>Alamat</th><th>Gender</th><th>Pekerjaan</th></tr>";
+      warga.forEach((w, i) => {
+        tabel.innerHTML += `<tr>
+          <td>${i+1}</td>
+          <td>${w.nama}</td>
+          <td>${w.alamat}</td>
+          <td>${w.gender}</td>
+          <td>${w.pekerjaan}</td>
+        </tr>`;
+      });
+    }
+
+    // ======= TAMBAH KEUANGAN =======
+    document.getElementById("formKeuangan").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const tanggal = document.getElementById("tanggal").value;
+      const keterangan = document.getElementById("keterangan").value;
+      const pemasukan = parseInt(document.getElementById("pemasukan").value) || 0;
+      const pengeluaran = parseInt(document.getElementById("pengeluaran").value) || 0;
+      keuangan.push({ tanggal, keterangan, pemasukan, pengeluaran });
+      localStorage.setItem("keuangan", JSON.stringify(keuangan));
+      tampilkanKeuangan();
+      updateCharts();
+      e.target.reset();
+    });
+
+    function tampilkanKeuangan() {
+      const tabel = document.getElementById("tabelKeuangan");
+      tabel.innerHTML = "<tr><th>Tanggal</th><th>Keterangan</th><th>Pemasukan</th><th>Pengeluaran</th></tr>";
+      keuangan.forEach(k => {
+        tabel.innerHTML += `<tr>
+          <td>${k.tanggal}</td>
+          <td>${k.keterangan}</td>
+          <td>Rp ${k.pemasukan}</td>
+          <td>Rp ${k.pengeluaran}</td>
+        </tr>`;
+      });
+    }
+
+    // ======= CHARTS =======
+    let chartGender, chartPekerjaan, chartKeuangan;
+
+    function updateCharts() {
+      // Data Gender
+      const jmlL = warga.filter(w => w.gender === "L").length;
+      const jmlP = warga.filter(w => w.gender === "P").length;
+
+      if (chartGender) chartGender.destroy();
+      chartGender = new Chart(document.getElementById("chartGender"), {
+        type: "pie",
+        data: {
+          labels: ["Laki-laki", "Perempuan"],
+          datasets: [{ data: [jmlL, jmlP], backgroundColor: ["#36A2EB", "#FF6384"] }]
+        }
+      });
+
+      // Data Pekerjaan
+      const pekerjaanCount = {};
+      warga.forEach(w => pekerjaanCount[w.pekerjaan] = (pekerjaanCount[w.pekerjaan] || 0) + 1);
+      if (chartPekerjaan) chartPekerjaan.destroy();
+      chartPekerjaan = new Chart(document.getElementById("chartPekerjaan"), {
+        type: "bar",
+        data: {
+          labels: Object.keys(pekerjaanCount),
+          datasets: [{ label: "Jumlah", data: Object.values(pekerjaanCount), backgroundColor: "#4CAF50" }]
+        }
+      });
+
+      // Data Keuangan
+      const totalPemasukan = keuangan.reduce((sum, k) => sum + k.pemasukan, 0);
+      const totalPengeluaran = keuangan.reduce((sum, k) => sum + k.pengeluaran, 0);
+      if (chartKeuangan) chartKeuangan.destroy();
+      chartKeuangan = new Chart(document.getElementById("chartKeuangan"), {
+        type: "bar",
+        data: {
+          labels: ["Pemasukan", "Pengeluaran"],
+          datasets: [{ label: "Keuangan", data: [totalPemasukan, totalPengeluaran], backgroundColor: ["#2196F3", "#f44336"] }]
+        }
+      });
+    }
+
+    // ======= BACKGROUND =======
+    const header = document.getElementById("header");
+    document.getElementById("headerUpload").addEventListener("change", function(e) {
+      const reader = new FileReader();
+      reader.onload = ev => { header.style.backgroundImage = `url('${ev.target.result}')`; localStorage.setItem("bgHeader", ev.target.result); };
+      reader.readAsDataURL(e.target.files[0]);
+    });
+    document.getElementById("bgUpload").addEventListener("change", function(e) {
+      const reader = new FileReader();
+      reader.onload = ev => { document.body.style.backgroundImage = `url('${ev.target.result}')`; localStorage.setItem("bgPage", ev.target.result); };
+      reader.readAsDataURL(e.target.files[0]);
+    });
+
+    // ======= RESET =======
+    function resetBackgrounds() {
+      localStorage.removeItem("bgHeader");
+      localStorage.removeItem("bgPage");
+      header.style.backgroundImage = "none";
+      document.body.style.backgroundImage = "none";
+      alert("Background berhasil direset!");
+    }
+
+    function resetData() {
+      localStorage.removeItem("warga");
+      localStorage.removeItem("keuangan");
+      warga = [];
+      keuangan = [];
+      tampilkanWarga();
+      tampilkanKeuangan();
+      updateCharts();
+      alert("Data berhasil direset!");
+    }
+
+    // ======= INIT =======
+    window.onload = function() {
+      tampilkanWarga();
+      tampilkanKeuangan();
+      updateCharts();
+      const savedHeader = localStorage.getItem("bgHeader");
+      const savedPage = localStorage.getItem("bgPage");
+      if (savedHeader) header.style.backgroundImage = `url('${savedHeader}')`;
+      if (savedPage) document.body.style.backgroundImage = `url('${savedPage}')`;
+    };
+  </script>
+</body>
+</html>
